@@ -1,0 +1,14 @@
+# Local Postgres with pgvector. Use: npm run db:up
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: lexicon
+      POSTGRES_PASSWORD: lexicon
+      POSTGRES_DB: lexicon
+    ports:
+      - "54329:5432"
+    volumes:
+      - lexicon-data:/var/lib/postgresql/data
+volumes:
+  lexicon-data:

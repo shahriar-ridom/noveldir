@@ -1,0 +1,42 @@
+name: Sync words from Google Doc
+
+on:
+  schedule:
+    # Agent writes new words at 08:00. Sync runs 90 minutes later to leave time
+    # for Google to republish the doc. GitHub cron uses UTC only:
+    # 03:30 UTC = 09:30 in UTC+6 (Bangladesh).
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-words
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The embedding model (~25 MB) is cached between runs.
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/@huggingface/transformers/.cache
+          key: hf-model-all-MiniLM-L6-v2
+      - name: Add new words to the database and refresh the site
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          WORDS_DOC_URL: ${{ vars.WORDS_DOC_URL }}
+        run: |
+          node scripts/db-init.mjs
+          node scripts/sync.mjs
