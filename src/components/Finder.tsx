@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadModel, searchLexical, searchSemantic, type Result } from "@/lib/search";
+import { SearchIcon } from "./Art";
 import { WordEntry } from "./WordEntry";
 
 const IDEAS = [
@@ -14,7 +15,20 @@ const IDEAS = [
 
 type Status = "idle" | "searching" | "loading-model" | "done" | "empty" | "error";
 
-export function Finder({ children }: { children?: React.ReactNode }) {
+export function Finder({
+  intro,
+  art,
+  links,
+  children,
+}: {
+  /** Eyebrow, title and tagline shown above the search box. */
+  intro?: React.ReactNode;
+  /** Decorative picture beside the hero text. */
+  art?: React.ReactNode;
+  /** Quick links under the search box. */
+  links?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [status, setStatus] = useState<Status>("idle");
@@ -102,45 +116,52 @@ export function Finder({ children }: { children?: React.ReactNode }) {
 
   return (
     <>
-      <form className="finder" onSubmit={submit} role="search" aria-label="Find a word">
-        <label className="finder-lead" htmlFor="q">
-          I’m looking for a word that…
-        </label>
-        <div className="finder-row">
-          <input
-            id="q"
-            className="finder-input"
-            type="text"
-            name="q"
-            value={query}
-            placeholder={IDEAS[idea]}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            maxLength={200}
-            onChange={(e) => {
-              const value = e.target.value;
-              setQuery(value);
-              if (!value.trim()) {
-                runId.current++;
-                setResults([]);
-                setStatus("idle");
-              }
-            }}
-            onFocus={() => {
-              setFocused(true);
-              warm();
-            }}
-            onBlur={() => setFocused(false)}
-          />
-          <button className="finder-button" type="submit" disabled={busy}>
-            Find words
-          </button>
+      <section className="hero" aria-label="Search">
+        <div className="hero-copy">
+          {intro}
+          <form className="finder" onSubmit={submit} role="search" aria-label="Find a word">
+            <label className="sr-only" htmlFor="q">
+              Describe the word you are looking for
+            </label>
+            <div className="finder-row">
+              <span className="finder-icon">
+                <SearchIcon />
+              </span>
+              <input
+                id="q"
+                className="finder-input"
+                type="text"
+                name="q"
+                value={query}
+                placeholder={`A word that ${IDEAS[idea]}`}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                maxLength={200}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setQuery(value);
+                  if (!value.trim()) {
+                    runId.current++;
+                    setResults([]);
+                    setStatus("idle");
+                  }
+                }}
+                onFocus={() => {
+                  setFocused(true);
+                  warm();
+                }}
+                onBlur={() => setFocused(false)}
+              />
+              <button className="finder-button" type="submit" disabled={busy}>
+                Search
+              </button>
+            </div>
+          </form>
+          {links}
         </div>
-        <p className="finder-hint">
-          Describe a feeling, a setting, or the kind of character you are writing.
-        </p>
-      </form>
+        {art}
+      </section>
 
       <div className="status" role="status" aria-live="polite">
         {message}

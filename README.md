@@ -24,7 +24,7 @@ npm run dev
 ## Deploy
 1. Create a Postgres database with pgvector (Neon through the Vercel Marketplace works). Use the pooled connection string.
 2. In Vercel, set `DATABASE_URL`, `REVALIDATE_SECRET` (any long random string) and `NEXT_PUBLIC_SITE_URL` (your production URL).
-3. In GitHub, add secrets `DATABASE_URL` and `REVALIDATE_SECRET` (same values), and a variable `SITE_URL`. Optional: variable `WORDS_DOC_URL`.
+3. In GitHub, add secrets `DATABASE_URL` and `REVALIDATE_SECRET` (same values), and a variable `SITE_URL`. Required: variable `WORDS_DOC_URL` (published Google Doc URL; also set it in `.env.local`).
 4. Run the "Sync words from Google Doc" workflow once by hand to load the words.
 5. In the Google Doc: File, Share, Publish to web, and tick "Automatically republish when changes are made".
 

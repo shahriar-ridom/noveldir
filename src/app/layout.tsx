@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, UnifrakturCook } from "next/font/google";
+import { Newsreader } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { LogoMark } from "@/components/Art";
+import { Nav, NavFallback } from "@/components/Nav";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getWordCount } from "@/lib/words";
@@ -12,13 +15,6 @@ const serif = Newsreader({
   axes: ["opsz"],
   display: "swap",
   variable: "--font-serif",
-});
-
-const blackletter = UnifrakturCook({
-  weight: "700",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-black",
 });
 
 export const metadata: Metadata = {
@@ -44,13 +40,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",
-  themeColor: "#EFE4C8",
+  themeColor: "#F4EBE2",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const count = await getWordCount();
   return (
-    <html lang="en" className={`${serif.variable} ${blackletter.variable}`}>
+    <html lang="en" className={serif.variable}>
       <body>
         <JsonLd
           data={{
@@ -70,12 +66,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <header className="masthead">
           <Link href="/" className="masthead-title">
-            {SITE_NAME}
+            <LogoMark />
+            <span>{SITE_NAME}</span>
           </Link>
-          <nav aria-label="Primary">
-            <Link href="/">Search</Link>
-            <Link href="/words">All words</Link>
-          </nav>
+          <Suspense fallback={<NavFallback />}>
+            <Nav />
+          </Suspense>
         </header>
         <main id="main">{children}</main>
         <footer className="site-footer">

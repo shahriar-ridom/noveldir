@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: lexicon
       POSTGRES_DB: lexicon
     ports:
-      - "54329:5432"
+      - "127.0.0.1:54329:5432"
     volumes:
       - lexicon-data:/var/lib/postgresql/data
 volumes:

@@ -6,9 +6,8 @@ import { load } from "cheerio";
 import postgres from "postgres";
 import { pipeline } from "@huggingface/transformers";
 
-const DOC_URL =
-  process.env.WORDS_DOC_URL ||
-  "https://docs.google.com/document/d/e/2PACX-1vQo7aZVWOYcn5AYc6mEI6roJX_W-xVWYEN2mHUbVDZC7M18EFff9bcAu7Nw8bsGWdOQnlHLJIHBNja_/pub";
+const DOC_URL = process.env.WORDS_DOC_URL;
+if (!DOC_URL) throw new Error("WORDS_DOC_URL is not set");
 const MODEL = "Xenova/all-MiniLM-L6-v2";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
