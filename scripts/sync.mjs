@@ -69,6 +69,12 @@ function parse(html) {
       const meaning = get(idx.meaning);
       const example = get(idx.example).replace(/^["“]|["”]$/g, "");
       const slug = slugify(word);
+      // A real word is short. A long one means other content was pasted into the
+      // Word cell, and its index row would be too big for Postgres.
+      if (word.length > 80) {
+        skipped.push(`${word.slice(0, 40)}...`);
+        continue;
+      }
       if (!slug || !meaning || !example) {
         skipped.push(word || "(empty row)");
         continue;
